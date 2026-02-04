@@ -16,7 +16,7 @@ nohup python3 gemm_tuning.py --input_file example/Qwen3-32B_hipblaslt.log --outp
 ```bash
 python3 tuning_analysis.py --input_log offline_tuning_result/unique_Qwen3-32B_hipblaslt.log --input_csv offline_tuning_result/tuning_result.csv --output_csv offline_tuning_result/analysis.csv
 ```
-
+```bash
 Total -m -n -k combos: 13
 
                   (-m, -n, -k)   count  baseline/tuned  total_baseline(us)   total_tuned(us)   baseline%    tuned%
@@ -39,7 +39,7 @@ Gemm Speedup: 1.18x
 Total baseline time: 3077.534 us, Total tuned time: 2614.941 us
 
 Output CSV: offline_tuning_result/analysis.csv
-
+```
 
 ### Step 4: Adopt tuned solution 
 ```bash
@@ -47,7 +47,6 @@ unset HIPBLASLT_TUNING_FILE
 export HIPBLASLT_TUNING_OVERRIDE_FILE=offline_tuning_result/tuning.txt
 python3 run_model.py
 ```
-
 
 Reference:
 - https://rocm.blogs.amd.com/artificial-intelligence/hipblaslt_offline_tuning/README.html

@@ -11,11 +11,6 @@ pip install "cmake<4" && pip install -r requirements-dev.txt && cd ..
 sudo apt install libboost-filesystem-dev libboost-program-options-dev -y
 pip install invoke && invoke build-client
 ./install.sh -cd -a gfx942
-
-
-
-
-
 ```
 
 ### Step 2: Run benchmark and check **solutionIndex**, **kernel/solution_name**, **us**, **norms**, **batched_norm**
@@ -42,10 +37,13 @@ bullt solution will be saved in `tensile` directory
 
 ### Step 6: Verify performance and accuracy of tuned solution
 ### Run benchmark test with reference solution
+```bash
 ~/rocm-libraries/projects/hipblaslt/build/release/clients/hipblaslt-bench --yaml hblt_example.yaml --device 0
-
+```
 ### Run benchmark test with tuned solution
+```bash
 HIPBLASLT_TENSILE_LIBPATH=tensile/library ~/rocm-libraries/projects/hipblaslt/build/release/clients/hipblaslt-bench  --yaml hblt.yaml --device 0 
+```
 
 ### Step 7: Merge tuned solution into existing solutions
 Pre-check:
