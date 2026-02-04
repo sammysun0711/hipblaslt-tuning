@@ -41,7 +41,8 @@ Total baseline time: 3077.534 us, Total tuned time: 2614.941 us
 Output CSV: offline_tuning_result/analysis.csv
 ```
 
-### Step 4: Adopt tuned solution 
+### Step 4: Adopt tuned solution
+Please note: tuned gemm kernel solutions with `--swizzleA --transA T --transB N` option, therefore, model weights need to be transposed (preshuffled) after loading to invoke the tuned gemm kernel correctly.
 ```bash
 unset HIPBLASLT_TUNING_FILE
 export HIPBLASLT_TUNING_OVERRIDE_FILE=offline_tuning_result/tuning.txt

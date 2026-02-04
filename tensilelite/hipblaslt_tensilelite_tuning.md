@@ -3,13 +3,14 @@
 ### Step 1: Setup Enviroment
 docker pull rocm/dev-ubuntu-22.04:7.2-complete
 
-### Build hipblasLT and Tensilelite Client
+### Build hipBLASLt and Tensilelite Client
 ```bash
+export LD_LIBRARY_PATH=/opt/rocm/llvm/lib/:$LD_LIBRARY_PATH
 git clone https://github.com/ROCm/rocm-libraries.git -b develop
 cd ~/rocm-libraries/projects/hipblaslt/tensilelite/ 
-pip install "cmake<4" && pip install -r requirements-dev.txt && cd ..
+pip install "cmake<4" && pip install -r requirements-dev.txt
 sudo apt install libboost-filesystem-dev libboost-program-options-dev -y
-pip install invoke && invoke build-client
+pip install invoke && invoke build-client && cd ..
 ./install.sh -cd -a gfx942
 ```
 
@@ -21,7 +22,7 @@ pip install invoke && invoke build-client
 ```
 
 ### Step 3: Prepare tuning process
-Update `tuning_template.yaml` in BenchmarkProblems section
+Update `tuning_config.yaml` in BenchmarkProblems section
 
 ### Step 4: Run tuning process
 ```bash
@@ -30,7 +31,9 @@ HIP_FORCE_DEV_KERNARG=1 ~/rocm-libraries/projects/hipblaslt/tensilelite/Tensile/
 
 ### Step 5: Create Tensile library for verification
 ```bash
-~/rocm-libraries/projects/hipblaslt/tensilelite/Tensile/bin/TensileCreateLibrary --code-object-version=5 --cxx-compiler=amdclang++ --library-format=msgpack --architecture=gfx942 tensile_tuning_result/3_LibraryLogic/ tensile HIP
+~/rocm-libraries/projects/hipblaslt/tensilelite/Tensile/bin/TensileCreateLibrary \
+--code-object-version=5 --cxx-compiler=amdclang++ --library-format=msgpack \
+--architecture=gfx942 tensile_tuning_result/3_LibraryLogic/ tensile HIP
 ```
 
 bullt solution will be saved in `tensile` directory
@@ -42,7 +45,7 @@ bullt solution will be saved in `tensile` directory
 ```
 ### Run benchmark test with tuned solution
 ```bash
-HIPBLASLT_TENSILE_LIBPATH=tensile/library ~/rocm-libraries/projects/hipblaslt/build/release/clients/hipblaslt-bench  --yaml hblt.yaml --device 0 
+HIPBLASLT_TENSILE_LIBPATH=tensile/library ~/rocm-libraries/projects/hipblaslt/build/release/clients/hipblaslt-bench  --yaml hblt_example.yaml --device 0
 ```
 
 ### Step 7: Merge tuned solution into existing solutions
@@ -51,10 +54,13 @@ Pre-check:
 - If tuned solution pass the norm check via add `--verify` option in hipblaslt-bench
 
 ```bash
-python3 ~/rocm-libraries/projects/hipblaslt/tensilelite/Tensile/bin/TensileMergeLibrary --no_eff ~/rocm-libraries/projects/hipblaslt/library/src/amd_detail/rocblaslt/src/Tensile/Logic/asm_full/aquavanjaram/gfx942_80cu/Equality/ tuning_result/3_LibraryLogic/ ~/rocm-libraries/projects/hipblaslt/library/src/amd_detail/rocblaslt/src/Tensile/Logic/asm_full/aquavanjaram/gfx942_80cu/Equality/
+~/rocm-libraries/projects/hipblaslt/tensilelite/Tensile/bin/TensileMergeLibrary --no_eff --force_merge=True \
+~/rocm-libraries/projects/hipblaslt/library/src/amd_detail/rocblaslt/src/Tensile/Logic/asm_full/aquavanjaram/gfx942_80cu/Equality/ \
+tensile_tuning_result/3_LibraryLogic/ \
+~/rocm-libraries/projects/hipblaslt/library/src/amd_detail/rocblaslt/src/Tensile/Logic/asm_full/aquavanjaram/gfx942_80cu/Equality/
 ```
 
-### Step 8: Rebuild hipblasLT and install
+### Step 8: Rebuild hipBLASLt and install in /opt/rocm
 ```bash
 ./install.sh -i -a gfx942
 ```
