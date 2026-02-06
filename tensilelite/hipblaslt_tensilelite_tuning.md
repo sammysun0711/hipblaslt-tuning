@@ -15,7 +15,7 @@ pip install invoke && invoke build-client && cd ..
 ```
 
 ### Step 2: Run benchmark and check **solutionIndex**, **kernel/solution_name**, **us**, **norms**, **batched_norm**
-- HIPBLASLT_LOG_FILE=hblt_example.yaml HIPBLASLT_LOG_MASK=128/64 python run_model.py
+- HIPBLASLT_LOG_FILE=hblt_example.yaml HIPBLASLT_LOG_MASK=64 python run_model.py
 - Run benchmark
 ```bash
 ~/rocm-libraries/projects/hipblaslt/build/release/clients/hipblaslt-bench --yaml hblt_example.yaml --device 0
